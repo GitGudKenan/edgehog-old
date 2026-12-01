@@ -73,7 +73,7 @@ defmodule Edgehog.OSManagement.OTAOperation do
     create :create_managed do
       description "Initiates an OTA update with base image's URL"
 
-      accept [:base_image_url, :device_id]
+      accept [:base_image_url, :device_id, :payload_size_bytes]
 
       change Changes.SendUpdateRequest
     end
@@ -160,6 +160,16 @@ defmodule Edgehog.OSManagement.OTAOperation do
       change Changes.SendCancelRequest
     end
 
+    update :mark_egress_recorded do
+      description "Marks the estimated OTA payload egress as recorded."
+
+      accept []
+
+      require_atomic? true
+
+      change set_attribute(:egress_recorded?, true)
+    end
+
     action :send_update_request do
       argument :ota_operation, :struct do
         constraints instance_of: __MODULE__
@@ -185,6 +195,18 @@ defmodule Edgehog.OSManagement.OTAOperation do
     attribute :base_image_url, :string do
       public? true
       description "The URL of the base image being installed on the device"
+      allow_nil? false
+    end
+
+    attribute :payload_size_bytes, :integer do
+      description "The size of the OTA payload in bytes."
+      constraints min: 0
+    end
+
+    attribute :egress_recorded?, :boolean do
+      description "Whether the estimated OTA payload egress has been recorded."
+      source :egress_recorded
+      default false
       allow_nil? false
     end
 

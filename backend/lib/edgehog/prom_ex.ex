@@ -89,7 +89,8 @@ defmodule Edgehog.PromEx do
 
       Edgehog.Containers.PromExPlugin,
       Edgehog.Files.PromExPlugin,
-      Edgehog.Devices.PromExPlugin
+      Edgehog.Devices.PromExPlugin,
+      Edgehog.OSManagement.PromExPlugin
     ]
   end
 
